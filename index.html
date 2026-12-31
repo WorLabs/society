@@ -197,8 +197,8 @@ footer img{width:min(230px,62%);margin-bottom:24px;animation:bob 5s ease-in-out 
     <div class="tag">Hold ya server to a higher standard</div>
     <p>Security tool for your discord server</p>
     <div class="actions">
-      <a class="btn main" href="#" data-link="invite">Add to Discord</a>
-      <a class="btn" href="#" data-link="support">Support server</a>
+      <a class="btn main" href="https://discord.com/oauth2/authorize?client_id=1588140487439556751&permissions=552708718630&integration_type=0&scope=bot" target="_blank" rel="noopener noreferrer" data-link="invite">Add to Discord</a>
+      <a class="btn" href="https://discord.gg/zcZEw9CXr" target="_blank" rel="noopener noreferrer" data-link="support">Support server</a>
     </div>
     <div class="stats">
       <div><b data-count="1248">1,248</b><span>servers</span></div>
@@ -304,9 +304,12 @@ footer img{width:min(230px,62%);margin-bottom:24px;animation:bob 5s ease-in-out 
 
 <footer>
   <img src="logo2rainbow.png" alt=".gg Society">
-  <div class="actions"><a class="btn main" href="#" data-link="invite">Add to Discord</a></div>
+  <div class="actions">
+    <a class="btn main" href="https://discord.com/oauth2/authorize?client_id=1588140487439556751&permissions=552708718630&integration_type=0&scope=bot" target="_blank" rel="noopener noreferrer" data-link="invite">Add to Discord</a>
+    <a class="btn" href="https://discord.gg/zcZEw9CXr" target="_blank" rel="noopener noreferrer" data-link="support">Support server</a>
+  </div>
   <div class="small">
-    <a href="#" data-link="support">Support</a>
+    <a href="https://discord.gg/zcZEw9CXr" target="_blank" rel="noopener noreferrer" data-link="support">Support</a>
     <a href="#" data-link="terms">Terms</a>
     <a href="#" data-link="privacy">Privacy</a>
   </div>
@@ -315,8 +318,12 @@ footer img{width:min(230px,62%);margin-bottom:24px;animation:bob 5s ease-in-out 
 <div id="toast" role="status"></div>
 
 <script>
-/* PASTE YOUR LINKS BETWEEN THE QUOTES WHEN YOU HAVE THEM */
-const LINKS = { invite:"", support:"", terms:"", privacy:"" };
+const LINKS = {
+  invite:"https://discord.com/oauth2/authorize?client_id=1588140487439556751&permissions=552708718630&integration_type=0&scope=bot",
+  support:"https://discord.gg/zcZEw9CXr",
+  terms:"",
+  privacy:""
+};
 
 document.documentElement.classList.add("js");
 const $ = s => document.querySelector(s);
@@ -365,7 +372,7 @@ const hues = ["#ff2a2a","#ff9d00","#ffe600","#24d13c","#00c2e8","#2a5bff","#8a2c
   }
 })();
 
-/* placeholder links */
+/* links + toast */
 let toastTimer;
 function toast(msg){
   const t = $("#toast"); t.textContent = msg; t.classList.add("show");
@@ -380,7 +387,9 @@ document.querySelectorAll("[data-link]").forEach(a => {
 /* commands */
 const CMDS = [
   ["Raid","antiraid on","Turn raid protection on"],
+  ["Raid","antiraid off","Turn raid protection off"],
   ["Raid","antiraid limit <joins> <seconds>","Set what counts as a raid"],
+  ["Raid","antiraid mode <quarantine|kick>","Choose how raids are handled"],
   ["Raid","lockdown","Lock every channel"],
   ["Raid","unlock","Undo a lockdown"],
   ["Raid","quarantine @user","Cut off a user until reviewed"],
@@ -389,16 +398,21 @@ const CMDS = [
   ["Alts","antialt action <quarantine|kick|flag>","Choose what happens to new accounts"],
   ["Alts","antialt check @user","See why an account looks suspicious"],
   ["Alts","antialt allow @user","Skip the check for one person"],
+  ["Alts","antialt deny @user","Remove someone from the alt allowlist"],
   ["Admin","perms give @role <level>","Give a role a permission level"],
   ["Admin","perms take @role","Remove a role's permission level"],
   ["Admin","perms view @user","See what someone can do"],
   ["Admin","limit <action> <number>","Cap bans, deletes or role edits"],
   ["Admin","immunize @user","Trust someone to skip auto actions"],
-  ["Mod","ban @user","Ban a member"],
-  ["Mod","kick @user","Kick a member"],
-  ["Mod","timeout @user <time>","Mute someone for a while"],
+  ["Admin","unimmunize @user","Remove immunity from a user"],
+  ["Mod","ban @user [reason]","Ban a member (logs a case)"],
+  ["Mod","kick @user [reason]","Kick a member (logs a case)"],
+  ["Mod","timeout @user <time> [reason]","Mute someone for a while"],
+  ["Mod","untimeout @user","Remove a timeout"],
   ["Mod","purge <number>","Delete recent messages"],
-  ["Setup","setup","Walk through first-time setup"],
+  ["Mod","cases [user_id]","View moderation cases"],
+  ["Setup","setup","Walk through first-time setup and permissions"],
+  ["Setup","health","Check bot ping, RAM and database status (ephemeral)"],
   ["Setup","logs #channel","Choose where reports go"],
   ["Setup","prefix set <symbol>","Change the prefix"],
   ["Setup","help","Show every command"]
@@ -413,7 +427,7 @@ function draw(){
     li.append(el("code", "", mode + c[1]), el("span", "", c[2]));
     list.append(li);
   });
-  if (!hits.length) list.append(el("li", "", "No command matches. Try raid, perms or ban."));
+  if (!hits.length) list.append(el("li", "", "No command matches. Try raid, perms, health or ban."));
 }
 ["All","Raid","Alts","Admin","Mod","Setup"].forEach(name => {
   const b = el("button", "", name); b.type = "button";
@@ -435,7 +449,7 @@ $("#search").oninput = draw;
 function setPrefix(v){
   const usingPrefix = $("#usePrefix").getAttribute("aria-pressed") === "true";
   prefix = v.replace(/\s/g, "") || ",";
-  $("#sample").textContent = `${prefix}lockdown   ${prefix}quarantine @raider`;
+  $("#sample").textContent = `${prefix}lockdown   ${prefix}quarantine @raider   ${prefix}setup`;
   $("#usePrefix").textContent = "Show with prefix " + prefix;
   document.querySelectorAll("[data-cmd]").forEach(n => n.textContent = prefix + n.dataset.cmd);
   setMode(usingPrefix);
@@ -451,7 +465,7 @@ $("#save").onclick = () => toast("Preview only. Nothing is saved yet.");
 setPrefix(",");
 
 /* scrolling command strip */
-const strip = ["lockdown","quarantine","antiraid on","antialt age 7","immunize","perms view","purge 50"];
+const strip = ["lockdown","quarantine","antiraid on","antialt age 7","immunize","perms view","health","cases","purge 50"];
 [...strip, ...strip].forEach(c => $("#track").append(el("span", "", "/" + c)));
 
 /* raid demo */
