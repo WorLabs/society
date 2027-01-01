@@ -487,7 +487,12 @@ const CMDS = [
   ["Setup","audit perms <user>","What someone can do here"],
   ["Setup","health","Bot status and missing permissions"],
   ["Setup","config view","All current settings"],
-  ["Setup","reset module <name>","Restore one module's defaults"]
+  ["Setup","reset module <name>","Restore one module's defaults"],
+  ["Chat","chat enable","Answer questions when pinged or replied to"],
+  ["Chat","chat disable","Stop answering questions"],
+  ["Chat","inform <info>","Teach Society something about your server"],
+  ["Chat","chat notes","See what staff have taught it"],
+  ["Chat","chat forget <number>","Remove a note"]
 ];
 let cat = "All";
 function draw(){
@@ -503,7 +508,7 @@ function draw(){
   });
   if (!hits.length) list.append(el("li", "", "No command matches. Try raid, perms, health or ban."));
 }
-["All","Containment","Anti-nuke","Raid","Join gate","Moderation","Filters","Setup"].forEach(name => {
+["All","Containment","Anti-nuke","Raid","Join gate","Moderation","Filters","Setup","Chat"].forEach(name => {
   const b = el("button", "", name); b.type = "button";
   b.setAttribute("aria-pressed", name === cat);
   b.onclick = () => { cat = name; [...$("#cats").children].forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); };
