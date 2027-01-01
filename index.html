@@ -186,7 +186,7 @@ footer img{width:min(230px,62%);margin-bottom:24px;animation:bob 5s ease-in-out 
     <div class="links">
       <a href="#features">Features</a>
       <a href="#commands">Commands</a>
-      <a href="#settings">Settings</a>
+      <a href="dashboard.html">Dashboard</a>
     </div>
   </nav>
 </header>
@@ -277,28 +277,9 @@ footer img{width:min(230px,62%);margin-bottom:24px;animation:bob 5s ease-in-out 
   </section>
 
   <section class="wrap" id="settings">
-    <h2 class="pop">Server settings</h2>
-    <p class="lead">A preview of the dashboard. Nothing saves yet.</p>
-    <div class="panel">
-      <label for="prefix">Your prefix</label>
-      <div class="prefixrow" id="presets">
-        <input id="prefix" value="," maxlength="3" autocomplete="off" autocapitalize="off" spellcheck="false">
-      </div>
-      <div class="sample" id="sample" aria-live="polite"></div>
-      <label class="switch">Anti-raid <input type="checkbox" checked></label>
-      <label class="switch">Anti-alt <input type="checkbox" checked></label>
-      <label class="switch">Rogue admin limits <input type="checkbox"></label>
-      <div class="field">
-        <label for="age">Minimum account age: <output id="ageOut">7 days</output></label>
-        <input id="age" type="range" min="0" max="90" value="7">
-      </div>
-      <div class="field">
-        <label for="action">When an account is too new</label>
-        <select id="action"><option>Quarantine it</option><option>Kick it</option><option>Just flag it</option></select>
-      </div>
-      <button type="button" class="btn main" id="save">Save settings</button>
-    </div>
-    <p class="note">Prefix commands need Discord's Message Content access. Slash commands work without it.</p>
+    <h2 class="pop">Dashboard</h2>
+    <p class="lead">Log in with Discord and change your server's settings. For server owners and people they trust.</p>
+    <div class="actions"><a class="btn main" href="dashboard.html">Open the dashboard</a></div>
   </section>
 </main>
 
@@ -445,24 +426,8 @@ $("#useSlash").onclick = () => setMode(false);
 $("#usePrefix").onclick = () => setMode(true);
 $("#search").oninput = draw;
 
-/* prefix preview */
-function setPrefix(v){
-  const usingPrefix = $("#usePrefix").getAttribute("aria-pressed") === "true";
-  prefix = v.replace(/\s/g, "") || ",";
-  $("#sample").textContent = `${prefix}lockdown   ${prefix}quarantine @raider   ${prefix}setup`;
-  $("#usePrefix").textContent = "Show with prefix " + prefix;
-  document.querySelectorAll("[data-cmd]").forEach(n => n.textContent = prefix + n.dataset.cmd);
-  setMode(usingPrefix);
-}
-[",","!","?",".",";","$"].forEach(p => {
-  const b = el("button", "", p); b.type = "button"; b.setAttribute("aria-label", "Use prefix " + p);
-  b.onclick = () => { $("#prefix").value = p; setPrefix(p); };
-  $("#presets").append(b);
-});
-$("#prefix").oninput = e => setPrefix(e.target.value);
-$("#age").oninput = e => $("#ageOut").textContent = e.target.value + (e.target.value === "1" ? " day" : " days");
-$("#save").onclick = () => toast("Preview only. Nothing is saved yet.");
-setPrefix(",");
+$("#usePrefix").textContent = "Show with prefix " + prefix;
+draw();
 
 /* scrolling command strip */
 const strip = ["lockdown","quarantine","antiraid on","antialt age 7","immunize","perms view","health","cases","purge 50"];
