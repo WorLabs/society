@@ -133,7 +133,7 @@ td.n{color:#77778a}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .chips button{background:#000;border:1px solid var(--line);border-radius:30px;padding:8px 15px;font-size:15px}
 .chips button[aria-pressed="true"]{background:#fff;color:#000;box-shadow:0 0 14px rgba(255,255,255,.7)}
-#list{list-style:none}
+#list{list-style:none;max-height:70vh;overflow-y:auto;border-top:1px solid var(--line)}
 #list li{padding:13px 2px;border-bottom:1px solid var(--line);animation:in .3s ease-out both}
 #list code{display:block;font:600 17px/1.4 var(--body);color:#fff;text-shadow:var(--glow);overflow-wrap:anywhere}
 
@@ -201,11 +201,10 @@ footer img{width:min(230px,62%);margin-bottom:24px;animation:bob 5s ease-in-out 
       <a class="btn" href="https://discord.gg/zcZEw9CXr" target="_blank" rel="noopener noreferrer" data-link="support">Support server</a>
     </div>
     <div class="stats">
-      <div><b data-count="1248">1,248</b><span>servers</span></div>
-      <div><b data-count="96310">96,310</b><span>members</span></div>
-      <div><b data-count="3072">3,072</b><span>raids stopped</span></div>
+      <div><b>soon</b><span>servers</span></div>
+      <div><b>soon</b><span>members</span></div>
+      <div><b>soon</b><span>raids stopped</span></div>
     </div>
-    <div class="note">Sample numbers until Society launches.</div>
   </div>
 
   <div class="marquee" aria-hidden="true"><div class="track" id="track"></div></div>
@@ -225,7 +224,7 @@ footer img{width:min(230px,62%);margin-bottom:24px;animation:bob 5s ease-in-out 
     <div class="row">
       <div>
         <h3>Raiders go in the barrel</h3>
-        <p>When joins spike, Society pauses invites, locks chat and quarantines the new accounts until a mod clears them.</p>
+        <p>When joins spike, Society pauses invites and quarantines the new accounts until a mod clears them.</p>
       </div>
       <div class="art"><img src="barrel.png" alt="Blue biohazard barrel"></div>
     </div>
@@ -273,6 +272,7 @@ footer img{width:min(230px,62%);margin-bottom:24px;animation:bob 5s ease-in-out 
       <button type="button" id="useSlash" aria-pressed="true">Show with /</button>
       <button type="button" id="usePrefix" aria-pressed="false">Show with prefix ,</button>
     </div>
+    <p class="note" id="count" aria-live="polite"></p>
     <ul id="list"></ul>
   </section>
 
@@ -290,9 +290,9 @@ footer img{width:min(230px,62%);margin-bottom:24px;animation:bob 5s ease-in-out 
     <a class="btn" href="https://discord.gg/zcZEw9CXr" target="_blank" rel="noopener noreferrer" data-link="support">Support server</a>
   </div>
   <div class="small">
-    <a href="https://discord.gg/zcZEw9CXr" target="_blank" rel="noopener noreferrer" data-link="support">Support</a>
-    <a href="#" data-link="terms">Terms</a>
-    <a href="#" data-link="privacy">Privacy</a>
+    <a href="support.html">Support</a>
+    <a href="terms.html">Terms</a>
+    <a href="privacy.html">Privacy</a>
   </div>
 </footer>
 
@@ -301,9 +301,7 @@ footer img{width:min(230px,62%);margin-bottom:24px;animation:bob 5s ease-in-out 
 <script>
 const LINKS = {
   invite:"https://discord.com/oauth2/authorize?client_id=1588140487439556751&scope=bot%20applications.commands&permissions=8",
-  support:"https://discord.gg/zcZEw9CXr",
-  terms:"",
-  privacy:""
+  support:"https://discord.gg/zcZEw9CXr"
 };
 
 document.documentElement.classList.add("js");
@@ -367,42 +365,133 @@ document.querySelectorAll("[data-link]").forEach(a => {
 
 /* commands */
 const CMDS = [
+  ["Containment","quarantine add <user> [duration] [reason]","Cut a member off until reviewed"],
+  ["Containment","quarantine release <user>","Let a quarantined member back in"],
+  ["Containment","quarantine list","Everyone in quarantine and why"],
+  ["Containment","quarantine reason <user> <text>","Update the note on a quarantined member"],
+  ["Containment","quarantine role set <role>","Choose the quarantine role"],
+  ["Containment","quarantine strip <state>","Remove and save roles during quarantine"],
+  ["Containment","quarantine restore <user>","Re-apply a released member's saved roles"],
+  ["Containment","quarantine extend <user> <duration>","Add time to a temporary quarantine"],
+  ["Containment","lockdown [reason]","Stop everyone from talking"],
+  ["Containment","unlock","Undo a lockdown"],
+  ["Containment","channel quarantine <channel>","Hide one channel from non-staff"],
+  ["Containment","channel unquarantine <channel>","Restore an isolated channel"],
+  ["Anti-nuke","antinuke status","Module states and limits"],
+  ["Anti-nuke","antinuke toggle <module> <state>","Turn a protection module on or off"],
+  ["Anti-nuke","antinuke punishment <action>","What happens when a limit is broken"],
+  ["Anti-nuke","antinuke revert <state>","Undo damage automatically"],
+  ["Anti-nuke","limit <action> <number> [seconds]","How many actions set off anti-nuke"],
+  ["Anti-nuke","webhook list","Every webhook in the server"],
+  ["Anti-nuke","webhook create <name> <channel>","Create a tracked webhook"],
+  ["Anti-nuke","webhook delete <id>","Delete a webhook"],
+  ["Anti-nuke","webhook lockdown <state>","Remove new webhooks and their messages"],
+  ["Anti-nuke","botadd <mode>","What happens to unapproved bots"],
+  ["Anti-nuke","bottrust <bot>","Trust a bot so anti-nuke ignores it"],
+  ["Anti-nuke","botuntrust <bot>","Stop trusting a bot"],
+  ["Anti-nuke","vanity check","Invite and vanity link health"],
+  ["Anti-nuke","panic on","Emergency mode"],
+  ["Anti-nuke","panic off","End emergency mode"],
+  ["Anti-nuke","rolelock <state>","Freeze role changes by untrusted people"],
+  ["Anti-nuke","snapshot roles","Save a copy of all roles"],
+  ["Anti-nuke","snapshot channels","Save a copy of all channels"],
+  ["Anti-nuke","snapshot restore <what>","Rebuild from the saved copy"],
   ["Raid","antiraid on","Turn raid protection on"],
   ["Raid","antiraid off","Turn raid protection off"],
   ["Raid","antiraid limit <joins> <seconds>","Set what counts as a raid"],
-  ["Raid","antiraid mode <quarantine|kick>","Choose how raids are handled"],
-  ["Raid","lockdown","Lock every channel"],
-  ["Raid","unlock","Undo a lockdown"],
-  ["Raid","quarantine @user","Cut off a user until reviewed"],
-  ["Raid","release @user","Let a quarantined user back in"],
-  ["Alts","antialt age <days>","Set the minimum account age"],
-  ["Alts","antialt action <quarantine|kick|flag>","Choose what happens to new accounts"],
-  ["Alts","antialt check @user","See why an account looks suspicious"],
-  ["Alts","antialt allow @user","Skip the check for one person"],
-  ["Alts","antialt deny @user","Remove someone from the alt allowlist"],
-  ["Admin","perms give @role <level>","Give a role a permission level"],
-  ["Admin","perms take @role","Remove a role's permission level"],
-  ["Admin","perms view @user","See what someone can do"],
-  ["Admin","limit <action> <number>","Cap bans, deletes or role edits"],
-  ["Admin","immunize @user","Trust someone to skip auto actions"],
-  ["Admin","unimmunize @user","Remove immunity from a user"],
-  ["Mod","ban @user [reason]","Ban a member (logs a case)"],
-  ["Mod","kick @user [reason]","Kick a member (logs a case)"],
-  ["Mod","timeout @user <time> [reason]","Mute someone for a while"],
-  ["Mod","untimeout @user","Remove a timeout"],
-  ["Mod","purge <number>","Delete recent messages"],
-  ["Mod","cases [user_id]","View moderation cases"],
-  ["Setup","setup","Walk through first-time setup and permissions"],
-  ["Setup","health","Check bot ping, RAM and database status (ephemeral)"],
-  ["Setup","logs #channel","Choose where reports go"],
+  ["Raid","antiraid mode <mode>","Response during a raid"],
+  ["Raid","antiraid status","Join rate and raid state"],
+  ["Raid","raidhistory [limit]","Recent raids"],
+  ["Raid","joinlock <state> [reason]","Pause all new joins"],
+  ["Raid","antispam on","Quarantine people who spam"],
+  ["Raid","antispam off","Turn spam protection off"],
+  ["Raid","antispam limit <messages> <seconds>","Set what counts as spam"],
+  ["Raid","antispam mode <mode>","What happens to spammers"],
+  ["Raid","antispam status","Spam protection settings"],
+  ["Join gate","verify setup <channel> <role>","Post the Verify button"],
+  ["Join gate","verify mode <mode>","Type of verification"],
+  ["Join gate","verify off","Turn verification off"],
+  ["Join gate","verify bypass <user>","Verify someone by hand"],
+  ["Join gate","antialt on","Turn alt checks on"],
+  ["Join gate","antialt off","Turn alt checks off"],
+  ["Join gate","antialt age <days>","Minimum account age"],
+  ["Join gate","antialt action <action>","What happens to new accounts"],
+  ["Join gate","antialt allow <user>","Skip the check for one person"],
+  ["Join gate","antialt unallow <user>","Check that person again"],
+  ["Join gate","antialt check <user>","Why an account looks suspicious"],
+  ["Join gate","accountage inspect <user>","Creation date and risk score"],
+  ["Join gate","masskick <minutes>","Kick unverified recent joins"],
+  ["Moderation","ban <user> [reason]","Ban a member"],
+  ["Moderation","softban <user> <reason> [days]","Ban and unban to wipe messages"],
+  ["Moderation","tempban <user> <duration> <reason>","Ban that ends by itself"],
+  ["Moderation","unban <user_id> [reason]","Lift a ban"],
+  ["Moderation","kick <user> [reason]","Kick a member"],
+  ["Moderation","timeout <user> <duration> [reason]","Mute someone for a while"],
+  ["Moderation","untimeout <user>","End a timeout early"],
+  ["Moderation","warn add <user> <reason>","Warn a member"],
+  ["Moderation","warnings <user>","A member's warnings"],
+  ["Moderation","warn remove <case_id>","Clear one warning"],
+  ["Moderation","purge any <number>","Delete recent messages"],
+  ["Moderation","purge user <user> <number>","Delete one person's messages"],
+  ["Moderation","purge links <number>","Delete messages with links"],
+  ["Moderation","case view <case_id>","Details of a case"],
+  ["Moderation","case reason <case_id> <text>","Update a case's reason"],
+  ["Moderation","modhistory <user>","Everything on a member's record"],
+  ["Moderation","note add <user> <text>","Private staff note"],
+  ["Moderation","note list <user>","Read staff notes"],
+  ["Moderation","export cases [user] [format]","Download case records"],
+  ["Moderation","incidents open <title>","Start a security incident"],
+  ["Moderation","incidents close <id> <summary>","Close with a summary"],
+  ["Moderation","appeal setup <channel> [link]","Where appeals arrive"],
+  ["Moderation","appeal view [id]","Read appeals"],
+  ["Moderation","appeal decide <id> <decision>","Accept or deny an appeal"],
+  ["Filters","filter links <state>","Block links"],
+  ["Filters","filter invites <state>","Block server invites"],
+  ["Filters","filter phishing <state>","Block scam look-alike domains"],
+  ["Filters","filter words add <word>","Block a word or phrase"],
+  ["Filters","filter words remove <word>","Unblock a word"],
+  ["Filters","filter whitelist add <target>","Exempt a domain, channel or role"],
+  ["Filters","filter whitelist remove <target>","Remove an exemption"],
+  ["Filters","filter mentions <max>","Max mentions per message (0 = off)"],
+  ["Filters","filter spam <messages> <seconds>","Timeout rapid senders (0 = off)"],
+  ["Filters","filter caps <percent> [min_length]","Delete shouting (0 = off)"],
+  ["Filters","filter emojis <max>","Max emojis per message (0 = off)"],
+  ["Filters","filter attachments <mode>","Handle risky file types"],
+  ["Filters","automod status","Active filters"],
+  ["Filters","automod sync","Re-apply Society AutoMod rules"],
+  ["Filters","slowmode auto <state> [threshold]","Slowmode during message spikes"],
+  ["Setup","setup","First-time setup"],
+  ["Setup","help [command]","List the commands"],
   ["Setup","prefix set <symbol>","Change the prefix"],
-  ["Setup","help","Show every command"]
+  ["Setup","perms give <role> <level>","Give a role a permission level"],
+  ["Setup","perms take <role>","Remove a role's level"],
+  ["Setup","perms view <user>","Someone's level"],
+  ["Setup","perms list","Roles with staff levels"],
+  ["Setup","perms audit","Flag dangerous permissions"],
+  ["Setup","dangerousroles","Roles that could escalate"],
+  ["Setup","trust add <user>","Let someone manage protection"],
+  ["Setup","trust remove <user>","Remove trust"],
+  ["Setup","trust list","Who is trusted"],
+  ["Setup","immunize add <user>","Skip auto actions for someone"],
+  ["Setup","immunize list","Who is immune"],
+  ["Setup","deimmunize <user>","Remove immunity"],
+  ["Setup","logs set <channel>","Main log channel"],
+  ["Setup","logs type <type> <channel>","Send one kind of log elsewhere"],
+  ["Setup","logs ignore <channel>","Don't log messages from a channel"],
+  ["Setup","logs unignore <channel>","Log that channel again"],
+  ["Setup","audit joins <user_id>","Invite, account age and record"],
+  ["Setup","audit perms <user>","What someone can do here"],
+  ["Setup","health","Bot status and missing permissions"],
+  ["Setup","config view","All current settings"],
+  ["Setup","reset module <name>","Restore one module's defaults"]
 ];
 let cat = "All";
 function draw(){
   const q = $("#search").value.trim().toLowerCase();
   const list = $("#list"); list.textContent = "";
   const hits = CMDS.filter(c => (cat === "All" || c[0] === cat) && (c[1] + " " + c[2] + " " + c[0]).toLowerCase().includes(q.replace(/^\//, "")));
+  $("#count").textContent = hits.length + (hits.length === 1 ? " command" : " commands");
+  list.scrollTop = 0;
   hits.forEach((c, i) => {
     const li = el("li"); li.style.animationDelay = Math.min(i, 8) * 40 + "ms";
     li.append(el("code", "", mode + c[1]), el("span", "", c[2]));
@@ -410,7 +499,7 @@ function draw(){
   });
   if (!hits.length) list.append(el("li", "", "No command matches. Try raid, perms, health or ban."));
 }
-["All","Raid","Alts","Admin","Mod","Setup"].forEach(name => {
+["All","Containment","Anti-nuke","Raid","Join gate","Moderation","Filters","Setup"].forEach(name => {
   const b = el("button", "", name); b.type = "button";
   b.setAttribute("aria-pressed", name === cat);
   b.onclick = () => { cat = name; [...$("#cats").children].forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); };
@@ -430,7 +519,7 @@ $("#usePrefix").textContent = "Show with prefix " + prefix;
 draw();
 
 /* scrolling command strip */
-const strip = ["lockdown","quarantine","antiraid on","antialt age 7","immunize","perms view","health","cases","purge 50"];
+const strip = ["lockdown","quarantine add","antiraid on","antispam on","antialt age","immunize add","perms view","health","purge any"];
 [...strip, ...strip].forEach(c => $("#track").append(el("span", "", "/" + c)));
 
 /* raid demo */
@@ -439,10 +528,10 @@ const SCRIPT = [
   ["join","free_nitro_02 joined, account 2 hours old"],
   ["join","free_nitro_03 joined, account 2 hours old"],
   ["join","free_nitro_04 joined, account 1 hour old"],
-  ["bot","Raid detected: 17 joins in 8 seconds. Locking the server.","alarm"],
+  ["bot","Raid detected: 17 joins in 8 seconds.","alarm"],
   ["bot","17 accounts quarantined. Invites paused."],
-  ["mod","/unlock"],
-  ["bot","Server unlocked. Raiders stay quarantined.","clear"]
+  ["mod","/antiraid on"],
+  ["bot","Raid over. Invites are open again. Raiders stay quarantined.","clear"]
 ];
 let timers = [];
 function addMsg([who, text, state]){
