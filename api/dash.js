@@ -93,14 +93,17 @@ function ownPage(req) {
   return from === req.headers.host && String(req.headers['content-type']).startsWith('application/json');
 }
 
-// true = VPN or proxy, false = clean, null = couldn't check.
+// vpn: true = VPN or proxy, false = clean, null = couldn't check. name: who runs it, when known.
 async function vpnCheck(ip) {
   try {
     const key = process.env.PROXYCHECK_KEY ? `?key=${encodeURIComponent(process.env.PROXYCHECK_KEY)}` : '';
     const data = await (await fetch(`https://proxycheck.io/v3/${encodeURIComponent(ip)}${key}`, { signal: AbortSignal.timeout(5000) })).json();
     const found = data[ip]?.detections;
-    return found ? Boolean(found.vpn || found.proxy || found.tor) : null;
-  } catch { return null; }
+    if (!found) return { vpn: null };
+    const vpn = Boolean(found.vpn || found.proxy || found.tor);
+    const name = vpn ? data[ip].operator?.name || (found.tor ? 'Tor' : null) : null;
+    return { vpn, name: name && String(name).slice(0, 50) };
+  } catch { return { vpn: null }; }
 }
 
 // Verification and appeals: any logged-in person, but only ever for their own account.
@@ -124,7 +127,9 @@ async function visitor(req, res, action, query, user) {
   else {
     // Vercel sets this header itself. The address is checked and scrambled, never saved.
     const ip = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim();
-    request.vpn = ip ? await vpnCheck(ip) : null;
+    const check = ip ? await vpnCheck(ip) : { vpn: null };
+    request.vpn = check.vpn;
+    request.provider = check.name || null;
     request.hash = ip ? crypto.createHmac('sha256', `network:${id}:${process.env.DISCORD_CLIENT_SECRET}`).update(ip).digest('hex').slice(0, 32) : null;
   }
   await db('', {
