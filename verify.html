@@ -29,14 +29,13 @@ textarea{width:100%;min-height:150px;margin-top:10px;background:#000;color:#fff;
 <main>
   <b class="logo">Society</b>
   <h1 id="title">Verify</h1>
-  <p id="intro">Log in, then press the button to get into the server.</p>
   <a class="btn" id="login" hidden>Log in with Discord</a>
   <div id="form" hidden>
     
     <button type="button" class="btn" id="go">Verify me</button>
   </div>
   <p id="status" role="status">Loading…</p>
-  <p class="small">To catch VPNs and alt accounts, your IP address is sent to proxycheck.io for a lookup. Society does not store the address, only a scrambled fingerprint of it for up to 30 days, plus your Discord ID. <a href="privacy.html">Privacy policy</a></p>
+  <p class="small">Your IP is checked for VPNs and alts. <a href="privacy.html">Privacy</a></p>
 </main>
 <script>
 const KIND = "verify";
